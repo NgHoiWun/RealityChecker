@@ -89,7 +89,7 @@ chmod +x reality-checker
 
 ```bash
 # 克隆项目
-git clone https://github.com/V2RaySSR/RealityChecker.git
+git clone https://github.com/Wuhaiyuan/RealityChecker.git
 cd RealityChecker
 
 # 编译程序
