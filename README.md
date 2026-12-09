@@ -2,7 +2,6 @@
 
 一个专业的Reality协议目标网站检测工具，用于评估网站是否适合作为Reality协议的目标域名。
 
-[V2RaySSR综合网](https://v2rayssr.com)
 
 ## ✨ 功能特性
 
@@ -64,7 +63,7 @@
 
 **方法1：直接下载（推荐）**
 
-从 [Releases](https://github.com/V2RaySSR/RealityChecker/releases) 页面下载对应架构的zip文件：
+从 [Releases](https://github.com/Wuhaiyuan/RealityChecker/releases) 页面下载对应架构的zip文件：
 
 ```bash
 # Linux x86_64
@@ -151,18 +150,6 @@ go build -o reality-checker
 # 查看版本信息
 ./reality-checker version
 ```
-
-## 🔧常见问题
-
-**1. 数据文件下载失败**
-
-如果自动下载失败，请手动下载以下文件到 `data/` 目录：
-
-- [Country.mmdb](https://github.com/Loyalsoldier/geoip/releases/latest/download/Country.mmdb)
-- [gfwlist.conf](https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/gfw.txt)
-- [cdn_keywords.txt](https://raw.githubusercontent.com/V2RaySSR/RealityChecker/main/data/cdn_keywords.txt)
-- [hot_websites.txt](https://raw.githubusercontent.com/V2RaySSR/RealityChecker/main/data/hot_websites.txt)
-
 
 ## 🏆 致谢
 
