@@ -139,12 +139,8 @@ func PrintAdvertisement() {
 	reset := "\033[0m"   // 重置颜色
 
 	fmt.Println()
-	fmt.Printf("%s-----------------------------------------------------%s\n", white, reset)
+	fmt.Printf("%s--------------------------------------------------------------------------------%s\n", white, reset)
 	fmt.Println()
-	fmt.Printf("%s %s五年老机场%s %s%shttps://goii.cc/mn%s %s（牧牛云）%s\n",
-		white,
-		yellow, reset,
-		blue, white, reset,
-		yellow, reset)
+	fmt.Printf("%s  原作者项目：%shttps://github.com/V2RaySSR/RealityChecker%s\n", white, blue, reset)
 	fmt.Println()
 }
