@@ -67,10 +67,10 @@
 
 ```bash
 # Linux x86_64
-wget https://github.com/V2RaySSR/RealityChecker/releases/latest/download/reality-checker-linux-amd64.zip
+wget https://github.com/Wuhaiyuan/RealityChecker/releases/download/v2.2.4/reality-checker-linux-amd64.zip
 
 # Linux ARM64
-wget https://github.com/V2RaySSR/RealityChecker/releases/latest/download/reality-checker-linux-arm64.zip
+wget https://github.com/Wuhaiyuan/RealityChecker/releases/download/v2.2.4/reality-checker-linux-arm64.zip
 ```
 
 解压后直接使用：
@@ -155,6 +155,7 @@ go build -o reality-checker
 
 感谢以下开源项目：
 
+* [V2RaySSR/RealityChecker](https://github.com/V2RaySSR/RealityChecker) -波仔分享
 * [Loyalsoldier/geoip](https://github.com/Loyalsoldier/geoip) - GeoIP数据库
 * [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules) - GFW规则
 
