@@ -3,6 +3,7 @@ package cmd
 import (
 	"encoding/csv"
 	"fmt"
+	"net"
 	"os"
 	"strings"
 	"time"
@@ -34,6 +35,7 @@ func (r *RootCmd) executeCSV(csvFile string) {
 
 	// 解析CSV
 	reader := csv.NewReader(file)
+	reader.FieldsPerRecord = -1 // 兼容不同扫描行字段数不一致的情况
 	records, err := reader.ReadAll()
 	if err != nil {
 		ui.PrintErrorWithDetails(
@@ -46,7 +48,7 @@ func (r *RootCmd) executeCSV(csvFile string) {
 		return
 	}
 
-	if len(records) < 2 {
+	if len(records) == 0 {
 		ui.PrintErrorWithDetails(
 			"错误：CSV文件格式错误或为空",
 			"请使用 RealiTLScanner 工具扫描，得到 CSV 文件",
@@ -57,7 +59,7 @@ func (r *RootCmd) executeCSV(csvFile string) {
 		return
 	}
 
-	// 提取域名（从CERT_DOMAIN列）
+	// 提取域名（动态识别 CERT_DOMAIN 列，兼容 v0.2.3 新版、旧版及单列域名 CSV）
 	domains := extractDomainsFromCSV(records)
 	if len(domains) == 0 {
 		ui.PrintErrorWithDetails(
@@ -83,24 +85,56 @@ func (r *RootCmd) executeCSV(csvFile string) {
 	ui.PrintAdvertisement()
 }
 
+// findDomainColIndex 根据首行表头动态定位域名所在列；若首行不是表头则返回 (-1, false)
+func findDomainColIndex(firstRow []string) (int, bool) {
+	isHeader := false
+	domainCol := -1
+
+	for idx, rawCol := range firstRow {
+		col := strings.ToUpper(strings.TrimSpace(strings.TrimPrefix(rawCol, "\ufeff")))
+		switch col {
+		case "IP", "ORIGIN", "TLS", "ALPN", "CURVE", "CERT_LENGTH", "CERT_SIGNATURE", "CERT_PUBLICKEY", "CERT_DOMAIN", "CERT_ISSUER", "GEO_CODE", "DOMAIN", "HOST":
+			isHeader = true
+		}
+		if col == "CERT_DOMAIN" || col == "DOMAIN" || col == "HOST" {
+			domainCol = idx
+		}
+	}
+
+	if !isHeader {
+		return 0, false
+	}
+	if domainCol >= 0 {
+		return domainCol, true
+	}
+	// 有表头但未找到明确列名时，回退到第 3 列（兼容早期版本）
+	return 2, true
+}
+
 // extractDomainsFromCSV 从CSV记录中提取域名
 func extractDomainsFromCSV(records [][]string) []string {
 	var domains []string
 	domainSet := make(map[string]bool) // 用于去重
 
-	// 跳过标题行，从第二行开始处理
-	for i := 1; i < len(records); i++ {
-		if len(records[i]) < 3 {
+	domainCol, hasHeader := findDomainColIndex(records[0])
+	startRow := 0
+	if hasHeader {
+		startRow = 1
+	}
+
+	for i := startRow; i < len(records); i++ {
+		if domainCol < 0 || domainCol >= len(records[i]) {
 			continue
 		}
 
-		certDomain := strings.TrimSpace(records[i][2]) // CERT_DOMAIN列
+		certDomain := strings.TrimSpace(records[i][domainCol])
 		if certDomain == "" {
 			continue
 		}
 
 		// 清理域名（移除引号等）
-		certDomain = strings.Trim(certDomain, "\"")
+		certDomain = strings.Trim(certDomain, "\"'")
+		certDomain = strings.TrimSpace(certDomain)
 
 		// 排除一些不需要的域名
 		if shouldExcludeDomain(certDomain) {
@@ -119,8 +153,8 @@ func extractDomainsFromCSV(records [][]string) []string {
 
 // shouldExcludeDomain 判断是否应该排除某个域名
 func shouldExcludeDomain(domain string) bool {
-	// 1. 排除包含通配符(*)的域名
-	if strings.Contains(domain, "*") {
+	// 1. 排除包含通配符(*)或空格/斜杠的非标准主机名
+	if strings.Contains(domain, "*") || strings.Contains(domain, " ") || strings.Contains(domain, "/") {
 		return true
 	}
 
@@ -143,26 +177,13 @@ func shouldExcludeDomain(domain string) bool {
 		}
 	}
 
-	// 3. 排除IP地址格式
-	if strings.Contains(domain, ".") && !strings.Contains(domain, "..") {
-		parts := strings.Split(domain, ".")
-		if len(parts) == 4 {
-			// 可能是IP地址，简单检查
-			isIP := true
-			for _, part := range parts {
-				if len(part) > 3 {
-					isIP = false
-					break
-				}
-			}
-			if isIP {
-				return true // 是IP地址，排除
-			}
-		}
+	// 3. 排除合法 IPv4 / IPv6 地址
+	if net.ParseIP(domain) != nil {
+		return true
 	}
 
-	// 4. 排除无效域名（太短或包含特殊字符）
-	if len(domain) < 3 {
+	// 4. 排除无效域名（太短、无点号或首尾带点）
+	if len(domain) < 3 || !strings.Contains(domain, ".") || strings.HasPrefix(domain, ".") || strings.HasSuffix(domain, ".") {
 		return true
 	}
 
