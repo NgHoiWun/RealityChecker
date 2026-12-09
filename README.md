@@ -63,14 +63,14 @@
 
 **方法1：直接下载（推荐）**
 
-从 [Releases](https://github.com/Wuhaiyuan/RealityChecker/releases) 页面下载对应架构的zip文件：
+从 [Releases](https://github.com/NgHoiWun/RealityChecker/releases) 页面下载对应架构的zip文件：
 
 ```bash
 # Linux x86_64
-wget https://github.com/Wuhaiyuan/RealityChecker/releases/download/v2.2.4/reality-checker-linux-amd64.zip
+wget https://github.com/NgHoiWun/RealityChecker/releases/download/v2.2.4/reality-checker-linux-amd64.zip
 
 # Linux ARM64
-wget https://github.com/Wuhaiyuan/RealityChecker/releases/download/v2.2.4/reality-checker-linux-arm64.zip
+wget https://github.com/NgHoiWun/RealityChecker/releases/download/v2.2.4/reality-checker-linux-arm64.zip
 ```
 
 解压后直接使用：
@@ -89,7 +89,7 @@ chmod +x reality-checker
 
 ```bash
 # 克隆项目
-git clone https://github.com/Wuhaiyuan/RealityChecker.git
+git clone https://github.com/NgHoiWun/RealityChecker.git
 cd RealityChecker
 
 # 编译程序
